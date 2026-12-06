@@ -3,12 +3,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "node --watch src/index.js",
-    "file:basic": "node src/file-basic.js",
-    "file:stream": "node src/stream-copy.js",
     "module": "node modules/index.js",
-    "env": "node env/env-check.js"
+    "dev": "node --watch modules/index.js",
+    "env": "node env/env-check.js",
+    "file": "node file/file-basic.js",
+    "stream": "node file/stream-copy.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10"
