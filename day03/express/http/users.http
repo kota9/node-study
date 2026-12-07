@@ -1,0 +1,69 @@
+
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+### 1. 회원 전체 조회
+GET {{baseUrl}}/api/users
+Accept: {{contentType}}
+
+
+### 2. 회원 상세 조회
+GET {{baseUrl}}/api/users/1
+Accept: {{contentType}}
+
+
+### 3. 회원 등록
+POST {{baseUrl}}/api/users
+Content-Type: {{contentType}}
+Accept: {{contentType}}
+
+{
+    "name": "이영희",
+    "email": "lee@example.com"
+}
+
+
+### 4. 회원 등록 - 이메일 중복 테스트
+POST {{baseUrl}}/api/users
+Content-Type: {{contentType}}
+
+{
+    "name": "김영희",
+    "email": "hong@example.com"
+}
+
+
+### 5. 회원 등록 - 필수값 누락 테스트
+POST {{baseUrl}}/api/users
+Content-Type: {{contentType}}
+
+{
+    "name": "박철수"
+}
+
+
+### 6. 회원 상세 조회 - 존재하지 않는 회원
+GET {{baseUrl}}/api/users/999
+Accept: {{contentType}}
+
+
+### 7. 회원 상세 조회 - 잘못된 ID
+GET {{baseUrl}}/api/users/abc
+Accept: {{contentType}}
+
+
+### 8. 회원 정보 수정
+PATCH {{baseUrl}}/api/users/1
+Content-Type: {{contentType}}
+
+{
+    "name": "홍길동 수정"
+}
+
+
+### 9. 존재하지 않는 API
+GET {{baseUrl}}/api/unknown
+
+
+### 10. 회원 삭제
+DELETE {{baseUrl}}/api/users/2
