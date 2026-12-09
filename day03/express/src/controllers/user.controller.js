@@ -1,62 +1,151 @@
-import userService from '../services/user.service.js';
+import * as userRepository from '../repositories/user.repository.js';
 
-// 회원 목록 조회
-const getUsers = async (req, res) => {
+// 사용자 전체 조회
+export async function getUsers(req, res, next) {
+    try {
+        const users = await userRepository.findAllUsers();
 
-    const users = await userService.getUsers();
+        res.status(200).json({
+            success: true,
+            data: users
+        });
 
-    res.status(200).json({
-        data: users
-    });
-};
+    } catch (error) {
+        next(error);
+    }
+}
 
-// 회원 상세 조회
-const getUser = async (req, res) => {
+// 사용자 상세 조회
+export async function getUser(req, res, next) {
+    try {
+        const id = Number(req.params.id);
 
-    const user = await userService.getUserById(req.params.id);
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "올바른 사용자 ID를 입력해주세요."
+            });
+        }
 
-    res.status(200).json({
-        data: user
-    });
-};
+        const user = await userRepository.findUserById(id);
 
-// 회원 등록
-const createUser = async (req, res) => {
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "사용자를 찾을 수 없습니다."
+            });
+        }
 
-    const user = await userService.createUser(req.body);
+        res.status(200).json({
+            success: true,
+            data: user
+        });
+    } catch (error) {
+        next(error);
+    }
+}
 
-    res.status(201).json({
-        message: '회원 등록 성공',
-        data: user
-    });
-};
+// 사용자 등록
+export async function createUser(req, res, next) {
+    try {
+        const {name, email } = req.body;
 
-// 회원 수정
-const updateUser = async (req, res) => {
+        if (
+            typeof name !=="string" ||
+            !name.trim() ||
+            typeof email !=="string" ||
+            !email.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "이름과 이메일을 입력해주세요."
+            });
+        }
 
-    const user = await userService.updateUser(
-        req.params.id,
-        req.body
-    );
+        const user = await userRepository.createUser(
+            name.trim(),
+            email.trim()
+        );
 
-    res.status(200).json({
-        message: '회원 수정 성공',
-        data: user
-    });
-};
+        res.status(201).json({
+            success: true,
+            data: user
+        })
+    } catch (error) {
+        next(error);
+    }
+}
 
-// 회원 삭제
-const deleteUser = async (req, res) => {
+// 사용자 수정
+export async function updateUser(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        const { name, email } = req.body;
 
-    await userService.deleteUser(req.params.id);
+        if (
+            !Number.isSafeInteger(id) ||
+            id <= 0 ||
+            typeof name !== "string" ||
+            !name.trim() ||
+            typeof email !== "string" ||
+            !email.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "올바른 사용자 ID와 정보를 입력해주세요."
+            });
+        }
 
-    res.status(204).send();
-};
+        const user = await userRepository.updateUser(
+            id,
+            name.trim(),
+            email.trim()
+        );
 
-export default {
-    getUsers,
-    getUser,
-    createUser,
-    updateUser,
-    deleteUser
-};
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "사용자를 찾을 수 없습니다."
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            data: user
+        })
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+// 사용자 삭제
+export async function deleteUser(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            return res.status(400).json({
+                success: true,
+                message: "올바른 사용자 ID를 입력해주세요."
+            });
+        }
+
+        const deleted = await userRepository.deleteUser(id);
+
+        if (!deleted) {
+            return res.status(404).json({
+                success: false,
+                message: "사용자를 찾을 수 없습니다."
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "사용자가 삭제되었습니다."
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}

@@ -1,89 +1,91 @@
-let users = [
-    {
-        id: 1,
-        name: '홍길동',
-        email: 'hong@example.com'
-    },
-    {
-        id: 2,
-        name: '김철수',
-        email: 'kim@example.com'
-    }
-];
+import pool from '../config/db.js';
 
-let nextId = 3;
+// 사용자 전체 조회
+export async function findAllUsers() {
+    const [rows] = await pool.execute(`
+        SELECT id, name, email, created_at, updated_at
+        FROM users
+        ORDER BY id DESC
+    `);
 
-// 회원 전체 조회
-const findAll = async () => {
-
-    return users;
+    return rows;
 }
 
-// 회원 상세 조회
-const findById = async (id) => {
-
-    return users.find(user => user.id === id);
-}
-
-// 이메일 중복 확인
-const findByEmail = async (email) => {
-
-    return users.find(user => user.email === email);
-}
-
-// 회원 등록
-const create = async (data) => {
-
-    const user = {
-        id: nextId++,
-        ...data
-    };
-
-    users.push(user);
-
-    return user;
-};
-
-// 회원 수정
-const update = async (id, data) => {
-
-    const index = users.findIndex(
-        user => user.id === id
+// 사용자 상세 조회
+export async function findUserById(id) {
+    const [rows] = await pool.execute(`
+        SELECT id, name, email, created_at, updated_at
+        FROM users
+        WHERE id = ?`,
+        [id]
     );
 
-    if (index === -1) {
-        return null;
+    return rows[0] ?? null;
+}
+
+// 사용자 등록
+export async function createUser(name, email) {
+    // Pool에서 개별 연결 획득
+    const connection = await pool.getConnection();
+
+    try {
+        // 트랜잭션 시작
+        await connection.beginTransaction();
+
+        // 1. 사용자 등록
+        const [result] = await connection.execute(
+            `INSERT INTO users (name, email)
+            VALUES (?, ?)`,
+            [name, email]
+        );
+
+        const userId = result.insertId;
+
+        // 2. 사용자 프로필 등록
+        await connection.execute(
+            `INSERT INTO user_profiles (user_id, bio)
+            VALUES (?, ?)`,
+            [userId, null]
+        );
+
+        // 모든 작업 성공
+        await connection.commit();
+
+        return {
+            id: userId,
+            name,
+            email
+        };
+
+    } catch (error) {
+        // 오류 발생 시 전체 작업 취소
+        await connection.rollback();
+
+        throw error;
+    } finally {
+        // 연결을 Pool에 반환
+        connection.release();
     }
+}
 
-    users[index] = {
-        ...users[index],
-        ...data
-    };
-
-    return users[index];
-};
-
-// 회원 삭제
-const remove = async (id) => {
-
-    const index = users.findIndex(
-        user => user.id === id
+// 사용자 수정
+export async function updateUser(id, name, email) {
+    await pool.execute(
+        `UPDATE users
+        SET name = ?, email = ?
+        WHERE id = ?`,
+        [name, email, id]
     );
 
-    if (index === -1) {
-        return false;
-    }
+    return findUserById(id);
+}
 
-    users.splice(index, 1);
+// 사용자 삭제
+export async function deleteUser(id) {
+    const [result] = await pool.execute(
+        `DELETE FROM users WHERE id = ?`,
+        [id]
+    );
 
-    return true;
-};
-
-export default {
-    findAll,
-    findById,
-    findByEmail,
-    create,
-    update,
-    remove
-};
+    return result.affectedRows > 0;
+}

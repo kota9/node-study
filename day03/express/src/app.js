@@ -1,5 +1,4 @@
 import express from "express";
-
 import userRouter from "./routes/user.routes.js";
 
 import requestLogger from "./middlewares/request-logger.middleware.js";
