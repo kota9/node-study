@@ -1,0 +1,32 @@
+### 회원가입
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+    "name": "홍길동",
+    "email": "test@example.com",
+    "password": "password123"
+}
+
+### 로그인
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "test@example.com",
+    "password": "password123"
+}
+
+### 로그인 사용자 정보 조회
+@baseUrl = http://localhost:3000
+@accessToken = paste-access-token-here
+
+GET {{baseUrl}}/api/users/me
+Authorization: Bearer {{accessToken}}
+
+### 토큰 없이 접근
+GET http://localhost:3000/api/users/me
+
+### 일반 사용자로 관리자 API 접근
+GET http://localhost:3000/api/users/admin
+Authorization: Bearer {{accessToken}}

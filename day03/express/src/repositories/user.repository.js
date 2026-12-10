@@ -89,3 +89,66 @@ export async function deleteUser(id) {
 
     return result.affectedRows > 0;
 }
+
+// 이메일로 사용자 조회
+export const findByEmail = async (email) => {
+
+    const [rows] = await pool.execute(
+        `SELECT
+            id,
+            name,
+            email,
+            password_hash,
+            role
+        FROM users
+        WHERE email = ?
+        LIMIT 1`,
+        [email]
+    );
+
+    return rows[0] ?? null;
+};
+
+// 비밀번호를 포함한 신규 사용자 등록
+export const createWithPassword = async ({
+    name,
+    email,
+    passwordHash
+}) => {
+
+    const [result] = await pool.execute(
+        `INSERT INTO users (
+            name,
+            email,
+            password_hash,
+            role
+        ) VALUES (?, ?, ?, ?)`,
+        [name, email, passwordHash, "user"]
+    );
+
+    return {
+        id: String(result.insertId),
+        name,
+        email,
+        role: "user"
+    };
+};
+
+// 비밀번호를 제외한 사용자 정보 조회
+export const findPublicById = async (id) => {
+
+    const [rows] = await pool.execute(
+        `SELECT
+            id,
+            name,
+            email,
+            role,
+            created_at,
+            updated_at
+        FROM users
+        WHERE id = ?`,
+        [id]
+    );
+
+    return rows[0] ?? null;
+};

@@ -1,10 +1,11 @@
-import userRepository from '../repositories/user.repository.js';
+import * as userRepository from '../repositories/user.repository.js';
+
 import AppError from '../errors/app-error.js';
 
 // 회원 목록 조회
 const getUsers = async () => {
 
-    return await userRepository.findAll();
+    return await userRepository.findAllUsers();
 };
 
 // 회원 상세 조회
@@ -16,7 +17,7 @@ const getUserById = async (id) => {
         throw new AppError('잘못된 회원 ID입니다.', 400);
     }
 
-    const user = await userRepository.findById(userId);
+    const user = await userRepository.findUserById(userId);
 
     if (!user) {
         throw new AppError('회원을 찾을 수 없습니다.', 404);
@@ -59,10 +60,7 @@ const createUser = async (data) => {
         );
     }
 
-    return await userRepository.create({
-        name,
-        email
-    });
+    return await userRepository.createUser(name, email);
 };
 
 // 회원 수정
@@ -74,7 +72,7 @@ const updateUser = async (id, data) => {
         throw new AppError('잘못된 회원 ID입니다.', 400);
     }
 
-    const user = await userRepository.findById(userId);
+    const user = await userRepository.findUserById(userId);
 
     if (!user) {
         throw new AppError('회원을 찾을 수 없습니다.', 404);
@@ -105,7 +103,7 @@ const updateUser = async (id, data) => {
 
         const existingUser = await userRepository.findByEmail(email);
 
-        if (existingUser && existingUser.id !== userId) {
+        if (existingUser && Number(existingUser.id) !== userId) {
             throw new AppError('이미 등록된 이메일입니다.', 409);
         }
 
@@ -116,7 +114,11 @@ const updateUser = async (id, data) => {
         throw new AppError('수정할 회원 정보가 없습니다.', 400);
     }
 
-    return await userRepository.update(userId, updates);
+    return await userRepository.updateUser(
+        userId,
+        updates.name ?? user.name,
+        updates.email ?? user.email
+    );
 };
 
 // 회원 삭제
@@ -128,13 +130,13 @@ const deleteUser = async (id) => {
         throw new AppError('잘못된 회원 ID입니다.', 400);
     }
 
-    const user = await userRepository.findById(userId);
+    const user = await userRepository.findUserById(userId);
 
     if (!user) {
         throw new AppError('회원을 찾을 수 없습니다.', 404);
     }
 
-    return await userRepository.remove(userId);
+    return await userRepository.deleteUser(userId);
 };
 
 export default {
@@ -143,4 +145,19 @@ export default {
     createUser,
     updateUser,
     deleteUser
+};
+
+// 로그인 사용자 정보 조회
+export const getProfileById = async (id) => {
+
+    const user = await userRepository.findPublicById(id);
+
+    if (!user) {
+        throw new AppError(
+            "사용자를 찾을 수 없습니다.",
+            404
+        );
+    }
+
+    return user;
 };

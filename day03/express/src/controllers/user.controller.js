@@ -1,4 +1,7 @@
 import * as userRepository from '../repositories/user.repository.js';
+import { getProfileById } from "../services/user.service.js";
+
+import asyncHandler from '../middlewares/async-handler.middleware.js';
 
 // 사용자 전체 조회
 export async function getUsers(req, res, next) {
@@ -149,3 +152,15 @@ export async function deleteUser(req, res, next) {
         next(error);
     }
 }
+
+// 로그인 사용자 정보 조회
+export const getMe = asyncHandler(async (req, res) => {
+
+    const user = await getProfileById(req.user.id);
+
+    res.status(200).json({
+        success: true,
+        data: user
+    });
+
+});
