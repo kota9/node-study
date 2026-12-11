@@ -129,7 +129,7 @@ export async function deleteUser(req, res, next) {
 
         if (!Number.isSafeInteger(id) || id <= 0) {
             return res.status(400).json({
-                success: true,
+                success: false,
                 message: "올바른 사용자 ID를 입력해주세요."
             });
         }
